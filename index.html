@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Knowledge Quest - Билим берүүчү оюн</title>
+    <style>
+        /* ========================================
+           БАЗАЛЫК СТИЛДЕР
+           ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap');
+
+        :root {
+            --primary: #6c5ce7;
+            --primary-dark: #5a4bd1;
+            --secondary: #00cec9;
+            --success: #00b894;
+            --danger: #ff7675;
+            --warning: #fdcb6e;
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --shadow: 0 20px 60px rgba(108, 92, 231, 0.15);
+            --radius: 20px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Түнкү режим */
+        body.dark {
+            --bg: #0a0a1a;
+            --card-bg: #1a1a2e;
+            --text: #eee;
+            --text-light: #aab;
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark .question-card {
+            background: #1a1a2e;
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        body.dark .option-btn {
+            background: #2a2a3e;
+            color: #ddd;
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        body.dark .option-btn:hover {
+            background: #3a3a5e;
+        }
+
+        body.dark .hud-item {
+            color: #aab;
+        }
+
+        body.dark .stat-card {
+            background: #1a1a2e;
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        body.dark .rule-item {
+            border-color: rgba(255,255,255,0.05);
+        }
+
+        body.dark .stat-item {
+            border-color: rgba(255,255,255,0.05);
+        }
+
+        body.dark .diploma-stat {
+            border-color: rgba(255,255,255,0.05);
+        }
+
+        body.dark .level-stat {
+            background: #1a1a2e;
+        }
+
+        /* ========================================
+           ЭКРАНДАР
+           ======================================== */
+        .screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+            z-index: 10;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* ========================================
+           МЕНЮ
+           ======================================== */
+        .menu-container {
+            background: var(--card-bg);
+            padding: 50px 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: center;
+            transition: background 0.3s;
+        }
+
+        .logo .book-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 10px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .logo h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo .subtitle {
+            color: var(--text-light);
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 30px 0;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn.primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 5px 20px rgba(108, 92, 231, 0.3);
+        }
+
+        .btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(108, 92, 231, 0.4);
+        }
+
+        .btn.secondary {
+            background: rgba(108, 92, 231, 0.1);
+            color: var(--primary);
+        }
+
+        .btn.secondary:hover {
+            background: rgba(108, 92, 231, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn.danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn.danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 118, 117, 0.3);
+        }
+
+        .footer {
+            margin-top: 20px;
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+
+        /* ========================================
+           ЭРЕЖЕЛЕР
+           ======================================== */
+        .rules-content {
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .rule-item {
+            display: flex;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .rule-icon {
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+
+        .rule-item h4 {
+            font-size: 0.95rem;
+            margin-bottom: 3px;
+        }
+
+        .rule-item p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        /* ========================================
+           ПРОГРЕСС
+           ======================================== */
+        .progress-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: var(--bg);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: background 0.3s;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .subject-progress {
+            margin-top: 20px;
+        }
+
+        .subject-progress h3 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: var(--text-light);
+        }
+
+        .subject-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0;
+        }
+
+        .subject-bar .label {
+            min-width: 80px;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        .subject-bar .bar-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .subject-bar .bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .subject-bar .percent {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            min-width: 40px;
+        }
+
+        /* ========================================
+           ОЮН
+           ======================================== */
+        #gameScreen {
+            flex-direction: column;
+            padding: 0;
+            background: var(--bg);
+        }
+
+        /* HUD */
+        #hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: var(--card-bg);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 10px;
+            z-index: 5;
+            transition: background 0.3s;
+        }
+
+        .hud-left, .hud-center, .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .hud-item span:last-child {
+            color: var(--text-light);
+            font-weight: 400;
+        }
+
+        .quit-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--danger);
+            transition: var(--transition);
+        }
+
+        .quit-btn:hover {
+            transform: rotate(90deg);
+        }
+
+        /* Прогресс бар */
+        .progress-bar-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        /* Суроо карточкасы */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px;
+            margin: 30px 20px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: var(--shadow);
+            animation: slideUp 0.4s ease;
+            transition: background 0.3s;
+        }
+
+        .question-number {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            min-height: 70px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 16px 20px;
+            border: 2px solid rgba(0,0,0,0.08);
+            border-radius: 12px;
+            background: var(--bg);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.15);
+        }
+
+        .option-btn .letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(108, 92, 231, 0.1);
+            color: var(--primary);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: rgba(0, 184, 148, 0.1);
+        }
+
+        .option-btn.correct .letter {
+            background: var(--success);
+            color: white;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background: rgba(255, 118, 117, 0.1);
+        }
+
+        .option-btn.wrong .letter {
+            background: var(--danger);
+            color: white;
+        }
+
+        .option-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-btn.reveal {
+            border-color: var(--success);
+            background: rgba(0, 184, 148, 0.05);
+        }
+
+        /* Жооп билдирүү */
+        .feedback {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 20;
+        }
+
+        .feedback.show {
+            opacity: 1;
+        }
+
+        .feedback.correct {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 184, 148, 0.3);
+        }
+
+        .feedback.wrong {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 118, 117, 0.3);
+        }
+
+        /* ========================================
+           ДЕҢГЭЭЛ БҮТТҮ
+           ======================================== */
+        .level-complete .level-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .level-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .level-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: var(--bg);
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+
+        .level-stat span:last-child {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .level-message {
+            font-size: 1.2rem;
+            margin: 15px 0;
+            color: var(--text-light);
+        }
+
+        /* ========================================
+           ОЮН БҮТТҮ
+           ======================================== */
+        .game-over-icon {
+            font-size: 5rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .game-over-stats {
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .stat-item span:last-child {
+            font-weight: 700;
+        }
+
+        /* ========================================
+           ДИПЛОМ
+           ======================================== */
+        .diploma .diploma-icon {
+            font-size: 5rem;
+            display: block;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .diploma h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #fdcb6e, #f39c12);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .diploma-text {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin: 5px 0;
+        }
+
+        .diploma-stats {
+            margin: 20px 0;
+        }
+
+        .diploma-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .diploma-stat span:last-child {
+            font-weight: 700;
+            color: var(--warning);
+        }
+
+        .diploma-message {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--success);
+            margin: 20px 0;
+        }
+
+        /* ========================================
+           RESPONSIVE
+           ======================================== */
+        @media (max-width: 768px) {
+            .menu-container {
+                padding: 30px 20px;
+            }
+            
+            .logo h1 {
+                font-size: 2rem;
+            }
+            
+            .question-card {
+                padding: 25px;
+                margin: 15px;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            #hud {
+                padding: 10px 15px;
+                font-size: 0.8rem;
+            }
+            
+            .hud-left, .hud-center, .hud-right {
+                gap: 12px;
+            }
+            
+            .progress-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .level-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo h1 {
+                font-size: 1.6rem;
+            }
+            
+            .btn {
+                font-size: 0.85rem;
+                padding: 12px 20px;
+            }
+            
+            .question-text {
+                font-size: 1rem;
+            }
+            
+            .option-btn {
+                font-size: 0.85rem;
+                padding: 12px 16px;
+            }
+
+            #hud {
+                flex-direction: column;
+                gap: 5px;
+                padding: 8px 10px;
+            }
+
+            .hud-left, .hud-center, .hud-right {
+                width: 100%;
+                justify-content: center;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .hud-item {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================
+    МЕНЮ ЭКРАНЫ
+    ======================================== -->
+    <div id="menuScreen" class="screen active">
+        <div class="menu-container">
+            <div class="logo">
+                <span class="book-icon">📚</span>
+                <h1>Knowledge Quest</h1>
+                <p class="subtitle">Билимди багындыр!</p>
+            </div>
+            
+            <div class="menu-buttons">
+                <button onclick="startGame()" class="btn primary">
+                    🚀 Оюнду баштоо
+                </button>
+                <button onclick="showRules()" class="btn secondary">
+                    📖 Эрежелер
+                </button>
+                <button onclick="showProgress()" class="btn secondary">
+                    📊 Прогресс
+                </button>
+                <button onclick="toggleTheme()" class="btn secondary" id="themeBtn">
+                    🌙 Түнкү режим
+                </button>
+            </div>
+            
+            <div class="footer">
+                <p>Дипломдук иш © 2026</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+    ЭРЕЖЕЛЕР ЭКРАНЫ
+    ======================================== -->
+    <div id="rulesScreen" class="screen">
+        <div class="menu-container">
+            <h2>📖 Оюндун эрежелери</h2>
+            <div class="rules-content">
+                <div class="rule-item">
+                    <span class="rule-icon">🎯</span>
+                    <div>
+                        <h4>Максат</h4>
+                        <p>5 предметтен экзамен тапшырып, диплом алуу</p>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">❓</span>
+                    <div>
+                        <h4>Суроолор</h4>
+                        <p>Ар бир предметтен 20 суроо, ар суроого 4 жооп варианты</p>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">⏱️</span>
+                    <div>
+                        <h4>Убакыт</h4>
+                        <p>Ар бир суроого 15 секунд, убакыт бүтсө - ката</p>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">⭐</span>
+                    <div>
+                        <h4>Упайлар</h4>
+                        <p>Туура жооп: +10 упай, Ката: -5 упай, Ыкчам жооп: +бонус</p>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">💚</span>
+                    <div>
+                        <h4>Жашоо</h4>
+                        <p>3 жашоо, ката кетсе бирөө кетет, бардыгы бүтсө - оюн бүтөт</p>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">🏆</span>
+                    <div>
+                        <h4>Даражалар</h4>
+                        <p>0-50: Башталгыч, 50-100: Студент, 100-200: Магистр, 200+: Доктор</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="showMenu()" class="btn primary">🔙 Артка</button>
+        </div>
+    </div>
+
+    <!-- ========================================
+    ПРОГРЕСС ЭКРАНЫ
+    ======================================== -->
+    <div id="progressScreen" class="screen">
+        <div class="menu-container">
+            <h2>📊 Сиздин прогресс</h2>
+            <div id="progressContent">
+                <div class="progress-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="totalScore">0</span>
+                        <span class="stat-label">Жалпы упай</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="totalCorrect">0</span>
+                        <span class="stat-label">Туура жооп</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="totalWrong">0</span>
+                        <span class="stat-label">Ката жооп</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="bestScore">0</span>
+                        <span class="stat-label">Эң жакшы натыйжа</span>
+                    </div>
+                </div>
+                <div class="subject-progress">
+                    <h3>Предметтер боюнча прогресс</h3>
+                    <div id="subjectBars"></div>
+                </div>
+            </div>
+            <button onclick="showMenu()" class="btn primary">🔙 Артка</button>
+        </div>
+    </div>
+
+    <!-- ========================================
+    ОЮН ЭКРАНЫ
+    ======================================== -->
+    <div id="gameScreen" class="screen">
+        <!-- HUD -->
+        <div id="hud">
+            <div class="hud-left">
+                <div class="hud-item">
+                    <span>📚</span>
+                    <span id="currentSubject">Математика</span>
+                </div>
+                <div class="hud-item">
+                    <span>📊</span>
+                    <span id="questionCounter">1/20</span>
+                </div>
+            </div>
+            <div class="hud-center">
+                <div class="hud-item">
+                    <span>⭐</span>
+                    <span id="scoreDisplay">0</span>
+                </div>
+                <div class="hud-item">
+                    <span>❤️</span>
+                    <span id="livesDisplay">❤️❤️❤️</span>
+                </div>
+                <div class="hud-item">
+                    <span>🏆</span>
+                    <span id="rankDisplay">Башталгыч</span>
+                </div>
+            </div>
+            <div class="hud-right">
+                <div class="hud-item">
+                    <span>⏱️</span>
+                    <span id="timerDisplay">15</span>
+                </div>
+                <button onclick="quitGame()" class="quit-btn">✕</button>
+            </div>
+        </div>
+
+        <!-- Прогресс бары -->
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="subjectProgress"></div>
+        </div>
+
+        <!-- Суроо карточкасы -->
+        <div class="question-card" id="questionCard">
+            <div class="question-number" id="questionNumber">Суроо 1</div>
+            <div class="question-text" id="questionText">
+                Суроо бул жерде пайда болот
+            </div>
+            <div class="options-grid" id="optionsContainer">
+                <!-- Жооптор динамикалык түрдө кошулат -->
+            </div>
+        </div>
+
+        <!-- Жооптон кийинки билдирүү -->
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- ========================================
+    ДЕҢГЭЭЛДИК ЭКРАНЫ
+    ======================================== -->
+    <div id="levelComplete" class="screen">
+        <div class="menu-container level-complete">
+            <div class="level-icon" id="levelIcon">🎓</div>
+            <h2 id="levelTitle">Деңгээл бүттү!</h2>
+            <div class="level-stats">
+                <div class="level-stat">
+                    <span>✅ Туура:</span>
+                    <span id="levelCorrect">0</span>
+                </div>
+                <div class="level-stat">
+                    <span>❌ Ката:</span>
+                    <span id="levelWrong">0</span>
+                </div>
+                <div class="level-stat">
+                    <span>⭐ Упай:</span>
+                    <span id="levelScore">0</span>
+                </div>
+                <div class="level-stat">
+                    <span>🏅 Даража:</span>
+                    <span id="levelRank">-</span>
+                </div>
+            </div>
+            <div class="level-message" id="levelMessage">Мыкты иштедиң!</div>
+            <button onclick="nextLevel()" class="btn primary" id="nextLevelBtn">
+                ➡️ Кийинки предмет
+            </button>
+            <button onclick="showMenu()" class="btn secondary">🏠 Меню</button>
+        </div>
+    </div>
+
+    <!-- ========================================
+    ОЮН БҮТКӨН ЭКРАН
+    ======================================== -->
+    <div id="gameOverScreen" class="screen">
+        <div class="menu-container game-over">
+            <div class="game-over-icon">💔</div>
+            <h2>Оюн бүттү!</h2>
+            <p>Сиздин бардык жашооңуз бүттү</p>
+            <div class="game-over-stats">
+                <div class="stat-item">
+                    <span>⭐ Жалпы упай:</span>
+                    <span id="finalScore">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>✅ Туура жооптор:</span>
+                    <span id="finalCorrect">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>❌ Ката жооптор:</span>
+                    <span id="finalWrong">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>🏆 Даража:</span>
+                    <span id="finalRank">-</span>
+                </div>
+            </div>
+            <button onclick="restartGame()" class="btn primary">🔄 Кайра ойно</button>
+            <button onclick="showMenu()" class="btn secondary">🏠 Меню</button>
+        </div>
+    </div>
+
+    <!-- ========================================
+    ДИПЛОМ ЭКРАНЫ
+    ======================================== -->
+    <div id="diplomaScreen" class="screen">
+        <div class="menu-container diploma">
+            <div class="diploma-icon">🎓</div>
+            <h1>🏆 ДИПЛОМ</h1>
+            <p class="diploma-text">Сиз бардык 5 предметтен ийгиликтүү өтүп,</p>
+            <p class="diploma-text">ЖОГОРКУ БИЛИМГЕ ЭЭ БОЛДУҢУЗ!</p>
+            <div class="diploma-stats">
+                <div class="diploma-stat">
+                    <span>⭐ Жалпы упай:</span>
+                    <span id="diplomaScore">0</span>
+                </div>
+                <div class="diploma-stat">
+                    <span>✅ Туура жооптор:</span>
+                    <span id="diplomaCorrect">0</span>
+                </div>
+                <div class="diploma-stat">
+                    <span>🏅 Даража:</span>
+                    <span id="diplomaRank">-</span>
+                </div>
+            </div>
+            <div class="diploma-message">КУТТУКТАЙМ! Сиз чыныгы билимге ээ болдуңуз! 🌟</div>
+            <button onclick="showMenu()" class="btn primary">🏠 Меню</button>
+        </div>
+    </div>
+
+    <!-- ========================================
+    JAVASCRIPT - ТОЛУК ОЮН ЛОГИКАСЫ
+    ======================================== -->
+    <script>
+        // ============================================
+        //  KNOWLEDGE QUEST - ТОЛУК ОЮН ЛОГИКАСЫ
+        //  Дипломдук иш үчүн
+        // ============================================
+
+        // ===== СУРООЛОР БАЗАСЫ (100+ суроо) =====
+        const QUESTIONS = {
+            mathematics: {
+                name: 'Математика',
+                icon: '📐',
+                questions: [
+                    { question: '2 + 2 * 2 = ?', options: ['4', '6', '8', '2'], correct: 1 },
+                    { question: 'Пифагордун теоремасы кандай?', options: ['a + b = c', 'a² + b² = c²', 'a³ + b³ = c³', 'a⁴ + b⁴ = c⁴'], correct: 1 },
+                    { question: 'Сандын 25% 20 га барабар болсо, сан канча?', options: ['40', '60', '80', '100'], correct: 2 },
+                    { question: 'log₂(8) = ?', options: ['2', '3', '4', '8'], correct: 1 },
+                    { question: 'sin(90°) = ?', options: ['0', '0.5', '1', '-1'], correct: 2 },
+                    { question: 'Эки сандын суммасы 15, айырмасы 3. Кичине сан канча?', options: ['6', '7', '8', '9'], correct: 0 },
+                    { question: 'π (пи) санынын болжолдуу мааниси?', options: ['3.12', '3.14', '3.16', '3.18'], correct: 1 },
+                    { question: '√64 = ?', options: ['6', '7', '8', '9'], correct: 2 },
+                    { question: '0! (факториал) = ?', options: ['0', '1', '2', 'Аныкталган эмес'], correct: 1 },
+                    { question: 'cos(0°) = ?', options: ['0', '0.5', '1', '-1'], correct: 2 },
+                    { question: '4x + 8 = 24, x = ?', options: ['2', '3', '4', '5'], correct: 2 },
+                    { question: 'Тик бурчтуу үч бурчтуктун катеттери 3 жана 4. Гипотенуза?', options: ['5', '6', '7', '8'], correct: 0 },
+                    { question: 'e санынын болжолдуу мааниси?', options: ['2.71', '2.72', '2.73', '2.74'], correct: 0 },
+                    { question: '50! санынын аягында канча ноль бар?', options: ['10', '11', '12', '13'], correct: 2 },
+                    { question: 'log₁₀(1000) = ?', options: ['2', '3', '4', '10'], correct: 1 },
+                    { question: 'x² - 9 = 0, x = ?', options: ['±2', '±3', '±4', '±9'], correct: 1 },
+                    { question: 'sin(30°) = ?', options: ['0', '0.25', '0.5', '1'], correct: 2 },
+                    { question: '1 - 2 + 3 - 4 + 5 = ?', options: ['-3', '3', '5', '-5'], correct: 1 },
+                    { question: 'Квадраттын аянты 36 болсо, капталы?', options: ['4', '5', '6', '7'], correct: 2 },
+                    { question: '10! = ?', options: ['3628800', '362880', '40320', '5040'], correct: 0 }
+                ]
+            },
+            physics: {
+                name: 'Физика',
+                icon: '⚡',
+                questions: [
+                    { question: 'Ньютондун 2-закону: F = ?', options: ['ma', 'mv', 'm/a', 'Fa'], correct: 0 },
+                    { question: 'Жарыктын вакуумдагы ылдамдыгы (м/с)?', options: ['3×10⁶', '3×10⁸', '3×10¹⁰', '3×10¹²'], correct: 1 },
+                    { question: 'Заряддын бирдиги?', options: ['Кулон', 'Вольт', 'Ампер', 'Ом'], correct: 0 },
+                    { question: 'Энергиянын бирдиги?', options: ['Ньютон', 'Ватт', 'Джоуль', 'Паскаль'], correct: 2 },
+                    { question: 'Атомдун борборунда эмне жайгашкан?', options: ['Электрон', 'Ядро', 'Протон', 'Нейтрон'], correct: 1 },
+                    { question: 'Күч бирдиги?', options: ['Джоуль', 'Ватт', 'Ньютон', 'Паскаль'], correct: 2 },
+                    { question: 'Басманын бирдиги?', options: ['Паскаль', 'Ньютон', 'Джоуль', 'Ватт'], correct: 0 },
+                    { question: 'Эйнштейндин атактуу формуласы?', options: ['E = mc²', 'F = ma', 'V = IR', 'P = IV'], correct: 0 },
+                    { question: 'Суунун кайноо температурасы?', options: ['0°C', '37°C', '100°C', '212°C'], correct: 2 },
+                    { question: 'Абсолюттук нөл (°C)?', options: ['-100', '-273.15', '-32', '0'], correct: 1 },
+                    { question: 'Электр тогунун бирдиги?', options: ['Вольт', 'Ампер', 'Ом', 'Ватт'], correct: 1 },
+                    { question: 'Сопротивление бирдиги?', options: ['Вольт', 'Ампер', 'Ом', 'Ватт'], correct: 2 },
+                    { question: 'Гравитациялык турактуулуктун мааниси (м/с²)?', options: ['8.9', '9.8', '10.8', '11.8'], correct: 1 },
+                    { question: 'Атомдогу терс заряддуу бөлүкчө?', options: ['Протон', 'Нейтрон', 'Электрон', 'Позитрон'], correct: 2 },
+                    { question: 'Жылуулуктун өтүү жолдору: ...', options: ['1 жол', '2 жол', '3 жол', '4 жол'], correct: 2 },
+                    { question: 'Молекулалык-кинетикалык теорияны ким түзгөн?', options: ['Ньютон', 'Эйнштейн', 'Больцман', 'Дарвин'], correct: 2 },
+                    { question: 'Катуу нерсенин эрүү температурасы?', options: ['0°C', '100°C', '273°C', 'Туруктуу эмес'], correct: 3 },
+                    { question: 'Оптикалык кубулуштар: ...', options: ['Чагылуу, сынуу', 'Жутулуу, чачырашы', 'Баары', 'Эч бири'], correct: 0 },
+                    { question: 'Электромагниттик толкундардын ылдамдыгы?', options: ['3×10⁶', '3×10⁸', '3×10¹⁰', '3×10¹²'], correct: 1 },
+                    { question: 'Планктын турактуулугунун мааниси?', options: ['6.63×10⁻³⁴', '6.63×10⁻²⁴', '6.63×10⁻⁴⁴', '6.63×10⁻¹⁴'], correct: 0 }
+                ]
+            },
+            informatics: {
+                name: 'Информатика',
+                icon: '💻',
+                questions: [
+                    { question: 'HTML - бул эмне?', options: ['Программалоо тили', 'Разметка тили', 'Маалыматтар базасы', 'Протокол'], correct: 1 },
+                    { question: 'JavaScript эмне үчүн колдонулат?', options: ['CSS стилдөө', 'Сервердик программалоо', 'Веб-интерактивдүүлүк', 'База менен иштөө'], correct: 2 },
+                    { question: 'CSS - бул эмне?', options: ['Тил', 'Стилдөө тили', 'База', 'Фреймворк'], correct: 1 },
+                    { question: 'React.js - бул?', options: ['База', 'JavaScript библиотекасы', 'CSS фреймворку', 'Сервер'], correct: 1 },
+                    { question: 'Бинардык системада "10" деген эмне?', options: ['2', '10', '5', '8'], correct: 0 },
+                    { question: 'Алгоритм - бул?', options: ['Программа', 'Кадамдардын тизмеги', 'Маалымат', 'Процессор'], correct: 1 },
+                    { question: 'OOP негизги принциптери канча?', options: ['1', '2', '3', '4'], correct: 2 },
+                    { question: 'SQL эмне үчүн?', options: ['Графика', 'Маалыматтар базасы', 'Веб-дизайн', 'Анимация'], correct: 1 },
+                    { question: 'Node.js деген эмне?', options: ['Браузер', 'Сервердик платформа', 'CSS фреймворку', 'База'], correct: 1 },
+                    { question: 'API - бул?', options: ['Программа', 'Интерфейс', 'Протокол', 'Алгоритм'], correct: 1 },
+                    { question: 'Кэш - бул?', options: ['Убактылуу сактагыч', 'База', 'Программа', 'Тармак'], correct: 0 },
+                    { question: 'IPv4 дареги канча байттан турат?', options: ['2', '4', '6', '8'], correct: 1 },
+                    { question: 'HTTP статус коду 404 эмнени билдирет?', options: ['OK', 'Табылган жок', 'Кирүү тыюу салынган', 'Сервер ката'], correct: 1 },
+                    { question: 'Git - бул?', options: ['Оюн', 'Версия көзөмөлү', 'База', 'Фреймворк'], correct: 1 },
+                    { question: 'Монолиттик архитектура vs Микро-сервис ...', options: ['Бир бүтүн', 'Көп бөлүктүү', 'Баары', 'Эч бири'], correct: 0 },
+                    { question: 'Docker - бул?', options: ['Контейнерлештирүү', 'База', 'Фреймворк', 'Тил'], correct: 0 },
+                    { question: 'REST API - бул?', options: ['Архитектура стили', 'Программа', 'База', 'Протокол'], correct: 0 },
+                    { question: 'JWT - бул?', options: ['Токен', 'База', 'Тил', 'Браузер'], correct: 0 },
+                    { question: 'AWS - бул?', options: ['Облук платформа', 'База', 'Тил', 'Фреймворк'], correct: 0 },
+                    { question: 'Блокчейн - бул?', options: ['Тил', 'Маалымат базасы', 'Бөлүштүрүлгөн реестр', 'Фреймворк'], correct: 2 }
+                ]
+            },
+            english: {
+                name: 'Англис тили',
+                icon: '🌍',
+                questions: [
+                    { question: '"Cat" деген эмне?', options: ['Ит', 'Мышык', 'Уй', 'Жылкы'], correct: 1 },
+                    { question: '"Hello" деген эмне?', options: ['Кош келдиңиз', 'Салам', 'Сау', 'Көрүшкөнчө'], correct: 1 },
+                    { question: '"Book" деген эмне?', options: ['Калам', 'Китеп', 'Барак', 'Стол'], correct: 1 },
+                    { question: '"I am a student" деген эмне?', options: ['Мен студентмин', 'Сен студентсиң', 'Ал студент', 'Биз студентпиз'], correct: 0 },
+                    { question: '"Thank you" деген эмне?', options: ['Сураныч', 'Рахмат', 'Кечиресиз', 'Салам'], correct: 1 },
+                    { question: '"Where is the library?" деген эмне?', options: ['Китепкана кайда?', 'Ашкана кайда?', 'Окуу бөлмөсү кайда?', 'Кофекана кайда?'], correct: 0 },
+                    { question: '"I love programming" деген эмне?', options: ['Мен программалоону жакшы көрөм', 'Мен оюнду жакшы көрөм', 'Мен китепти жакшы көрөм', 'Мен музыканы жакшы көрөм'], correct: 0 },
+                    { question: '"Excuse me" деген эмне?', options: ['Кечиресиз', 'Рахмат', 'Салам', 'Кел'], correct: 0 },
+                    { question: '"Beautiful" деген эмне?', options: ['Кызыктуу', 'Кооз', 'Чоң', 'Кичине'], correct: 1 },
+                    { question: '"Knowledge" деген эмне?', options: ['Билим', 'Күч', 'Кайгы', 'Кубаныч'], correct: 0 },
+                    { question: '"Success" деген эмне?', options: ['Кыйынчылык', 'Ийгилик', 'Ката', 'Сабак'], correct: 1 },
+                    { question: '"Time" деген эмне?', options: ['Убакыт', 'Суу', 'Жер', 'Асман'], correct: 0 },
+                    { question: '"Happy" деген эмне?', options: ['Кайгылуу', 'Бактылуу', 'Ачууланган', 'Чарчаган'], correct: 1 },
+                    { question: '"Friend" деген эмне?', options: ['Душман', 'Дос', 'Тууган', 'Тааныш'], correct: 1 },
+                    { question: '"Family" деген эмне?', options: ['Үй', 'Үй-бүлө', 'Шаар', 'Өлкө'], correct: 1 },
+                    { question: '"What is your name?" деген эмне?', options: ['Сиздин атыңыз ким?', 'Сиз кайдасыз?', 'Сиз эмне кыласыз?', 'Кандайсыз?'], correct: 0 },
+                    { question: '"Good morning" деген эмне?', options: ['Кутмандуу күн', 'Куттуу кеч', 'Куттуу түн', 'Кутмандуу эртең'], correct: 3 },
+                    { question: '"Dream" деген эмне?', options: ['Кош', 'Түш', 'Максат', 'Күч'], correct: 1 },
+                    { question: '"Education" деген эмне?', options: ['Билим берүү', 'Иш', 'Ден соолук', 'Күч'], correct: 0 },
+                    { question: '"Goodbye" деген эмне?', options: ['Кел', 'Сау бол', 'Салам', 'Рахмат'], correct: 1 }
+                ]
+            },
+            history: {
+                name: 'Тарых',
+                icon: '🏛️',
+                questions: [
+                    { question: 'Кыргызстан кайсы жылы көз карандысыз болгон?', options: ['1990', '1991', '1992', '1993'], correct: 1 },
+                    { question: 'Манас эпосунда канча санжыра бар?', options: ['20', '30', '40', '50'], correct: 2 },
+                    { question: 'Кыргызстандын байыркы калкы кимдер?', options: ['Кыргыздар', 'Уйгурлар', 'Сакалар', 'Хунндар'], correct: 2 },
+                    { question: 'Кыргыз каганаты кайсы кылымда түзүлгөн?', options: ['VI', 'VII', 'VIII', 'IX'], correct: 0 },
+                    { question: 'Кыргыз мамлекетинин тунгуч президенти ким?', options: ['А.Акаев', 'К.Бакиев', 'Р.Отунбаева', 'А.Атамбаев'], correct: 0 },
+                    { question: 'Манастын уулу ким?', options: ['Семетей', 'Сейтек', 'Бакай', 'Алмамбет'], correct: 0 },
+                    { question: 'Кыргызстанда канча облус бар?', options: ['5', '6', '7', '8'], correct: 2 },
+                    { question: 'Улуу Жибек Жолу кайсы кылымдарда өнүккөн?', options: ['II-VI', 'V-XV', 'X-XV', 'XV-XIX'], correct: 1 },
+                    { question: 'Кыргызстандын борбору?', options: ['Ош', 'Бишкек', 'Жалал-Абад', 'Каракол'], correct: 1 },
+                    { question: 'Манас баатыр канча жашта өлгөн?', options: ['60', '70', '80', '90'], correct: 2 },
+                    { question: 'Кыргыз элинин улуу акыны ким?', options: ['Токтогул', 'Аалы', 'Осмонов', 'Жусупов'], correct: 0 },
+                    { question: 'Кыргызстан БУУга кайсы жылы мүчө болгон?', options: ['1990', '1991', '1992', '1993'], correct: 2 },
+                    { question: 'Кыргызстандын улуттук валютасы?', options: ['Сом', 'Тыйын', 'Доллар', 'Рубль'], correct: 0 },
+                    { question: 'Кыргыз элинин байыркы оюну?', options: ['Футбол', 'Көк бөрү', 'Баскетбол', 'Волейбол'], correct: 1 },
+                    { question: 'Кыргызстанда эң бийик чоку?', options: ['Ак-Тоо', 'Жеңиш', 'Хан-Тенири', 'Ленин'], correct: 1 },
+                    { question: 'Манас эпосун жазып алган изилдөөчү?', options: ['В.Радлов', 'Ч.Валиханов', 'С.Орозбеков', 'К.Карасаев'], correct: 0 },
+                    { question: 'Кыргызстандагы эң ири көл?', options: ['Сон-Көл', 'Ысык-Көл', 'Чатыр-Көл', 'Кел-Суу'], correct: 1 },
+                    { question: 'Кыргыздардын байыркы дини?', options: ['Буддизм', 'Ислам', 'Тоо-теңирчилик', 'Христианство'], correct: 2 },
+                    { question: 'Кыргызстандагы эң узун дарыя?', options: ['Нарын', 'Чүй', 'Кара-Дарыя', 'Таш-Көмүр'], correct: 0 },
+                    { question: 'Кыргыз мамлекеттүүлүгүнүн символдору?', options: ['Туу, гимн, герб', 'Туу, тил, валюта', 'Баары', 'Эч бири'], correct: 0 }
+                ]
+            }
+        };
+
+        // ===== ЖАРДАМЧЫ ФУНКЦИЯЛАР =====
+        const SUBJECTS = ['mathematics', 'physics', 'informatics', 'english', 'history'];
+
+        function getSubjectQuestions(subjectId) {
+            return QUESTIONS[subjectId] ? QUESTIONS[subjectId].questions : [];
+        }
+
+        function getSubjectName(subjectId) {
+            return QUESTIONS[subjectId] ? QUESTIONS[subjectId].name : subjectId;
+        }
+
+        function getSubjectIcon(subjectId) {
+            return QUESTIONS[subjectId] ? QUESTIONS[subjectId].icon : '📚';
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function getRandomQuestions(subjectId, count) {
+            const allQuestions = getSubjectQuestions(subjectId);
+            return shuffleArray([...allQuestions]).slice(0, count);
+        }
+
+        // ===== ОЮНДУН АБАЛЫ =====
+        const GameState = {
+            currentSubject: 0,
+            currentQuestion: 0,
+            score: 0,
+            lives: 3,
+            correctAnswers: 0,
+            wrongAnswers: 0,
+            subjectScores: {},
+            subjectProgress: {},
+            totalQuestions: 20,
+            timer: 15,
+            timerInterval: null,
+            isAnswered: false,
+            rank: 'Башталгыч',
+            bestScore: 0,
+            usedQuestions: {},
+            isDark: false,
+            gameStarted: false,
+            diplomaEarned: false
+        };
+
+        // ===== ИНИЦИАЛИЗАЦИЯ =====
+        function initGame() {
+            const saved = localStorage.getItem('knowledgeQuestData');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    GameState.bestScore = data.bestScore || 0;
+                    GameState.subjectScores = data.subjectScores || {};
+                    GameState.subjectProgress = data.subjectProgress || {};
+                    GameState.isDark = data.isDark || false;
+                    if (GameState.isDark) {
+                        document.body.classList.add('dark');
+                        document.getElementById('themeBtn').textContent = '☀️ Күндүзгү режим';
+                    }
+                } catch (e) {}
+            }
+            SUBJECTS.forEach(sub => {
+                if (!GameState.subjectProgress[sub]) GameState.subjectProgress[sub] = 0;
+                if (!GameState.subjectScores[sub]) GameState.subjectScores[sub] = 0;
+            });
+        }
+
+        // ===== САКТОО =====
+        function saveGame() {
+            const data = {
+                bestScore: Math.max(GameState.bestScore, GameState.score),
+                subjectScores: GameState.subjectScores,
+                subjectProgress: GameState.subjectProgress,
+                isDark: GameState.isDark
+            };
+            localStorage.setItem('knowledgeQuestData', JSON.stringify(data));
+        }
+
+        // ===== ЭКРАНДАРДЫ КӨРСӨТҮҮ =====
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showMenu() {
+            showScreen('menuScreen');
+            updateProgressDisplay();
+            saveGame();
+        }
+
+        function showRules() {
+            showScreen('rulesScreen');
+        }
+
+        function showProgress() {
+            showScreen('progressScreen');
+            updateProgressDisplay();
+        }
+
+        // ===== ТЕМАНЫ ӨЗГӨРТҮҮ =====
+        function toggleTheme() {
+            GameState.isDark = !GameState.isDark;
+            document.body.classList.toggle('dark');
+            const btn = document.getElementById('themeBtn');
+            btn.textContent = GameState.isDark ? '☀️ Күндүзгү режим' : '🌙 Түнкү режим';
+            saveGame();
+        }
+
+        // ===== ДАРАЖАНЫ ЭСЕПТӨӨ =====
+        function calculateRank(score) {
+            if (score >= 200) return 'Доктор 🎓';
+            if (score >= 100) return 'Магистр 📜';
+            if (score >= 50) return 'Студент 📚';
+            return 'Башталгыч 🌱';
+        }
+
+        // ===== ОЮНДУ БАШТОО =====
+        function startGame() {
+            GameState.currentSubject = 0;
+            GameState.currentQuestion = 0;
+            GameState.score = 0;
+            GameState.lives = 3;
+            GameState.correctAnswers = 0;
+            GameState.wrongAnswers = 0;
+            GameState.timer = 15;
+            GameState.isAnswered = false;
+            GameState.gameStarted = true;
+            GameState.diplomaEarned = false;
+            GameState.usedQuestions = {};
+
+            SUBJECTS.forEach(sub => {
+                const shuffled = getRandomQuestions(sub, GameState.totalQuestions);
+                GameState.usedQuestions[sub] = shuffled;
+                GameState.subjectProgress[sub] = 0;
+            });
+
+            showScreen('gameScreen');
+            loadQuestion();
+        }
+
+        // ===== СУРООНУ ЖҮКТӨӨ =====
+        function loadQuestion() {
+            if (GameState.lives <= 0) {
+                endGame();
+                return;
+            }
+
+            if (GameState.currentSubject >= SUBJECTS.length) {
+                showDiploma();
+                return;
+            }
+
+            const subjectId = SUBJECTS[GameState.currentSubject];
+            const questions = GameState.usedQuestions[subjectId] || [];
+
+            if (GameState.currentQuestion >= questions.length) {
+                GameState.subjectProgress[subjectId] = 100;
+                showLevelComplete();
+                return;
+            }
+
+            const questionData = questions[GameState.currentQuestion];
+            const total = questions.length;
+
+            document.getElementById('currentSubject').textContent = 
+                `${getSubjectIcon(subjectId)} ${getSubjectName(subjectId)}`;
+            document.getElementById('questionCounter').textContent = 
+                `${GameState.currentQuestion + 1}/${total}`;
+            document.getElementById('scoreDisplay').textContent = GameState.score;
+            document.getElementById('livesDisplay').textContent = '❤️'.repeat(GameState.lives);
+            document.getElementById('rankDisplay').textContent = calculateRank(GameState.score);
+
+            const progress = (GameState.currentQuestion / total) * 100;
+            document.getElementById('subjectProgress').style.width = progress + '%';
+
+            document.getElementById('questionNumber').textContent = 
+                `Суроо ${GameState.currentQuestion + 1} (${getSubjectName(subjectId)})`;
+            document.getElementById('questionText').textContent = questionData.question;
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            questionData.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="letter">${letters[i]}</span> ${opt}`;
+                btn.dataset.index = i;
+                btn.onclick = () => selectAnswer(i);
+                container.appendChild(btn);
+            });
+
+            const feedback = document.getElementById('feedback');
+            feedback.classList.remove('show', 'correct', 'wrong');
+            feedback.textContent = '';
+
+            GameState.isAnswered = false;
+            GameState.timer = 15;
+            document.getElementById('timerDisplay').textContent = GameState.timer;
+
+            if (GameState.timerInterval) clearInterval(GameState.timerInterval);
+            GameState.timerInterval = setInterval(() => {
+                GameState.timer--;
+                document.getElementById('timerDisplay').textContent = GameState.timer;
+                if (GameState.timer <= 5) {
+                    document.getElementById('timerDisplay').style.color = '#ff7675';
+                } else {
+                    document.getElementById('timerDisplay').style.color = '';
+                }
+                if (GameState.timer <= 0 && !GameState.isAnswered) {
+                    clearInterval(GameState.timerInterval);
+                    handleWrongAnswer('Убакыт бүттү! ⏰');
+                }
+            }, 1000);
+        }
+
+        // ===== ЖООПТУ ТАНДОО =====
+        function selectAnswer(index) {
+            if (GameState.isAnswered) return;
+            GameState.isAnswered = true;
+            clearInterval(GameState.timerInterval);
+
+            const subjectId = SUBJECTS[GameState.currentSubject];
+            const questions = GameState.usedQuestions[subjectId];
+            const question = questions[GameState.currentQuestion];
+            const isCorrect = index === question.correct;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach((btn, i) => {
+                btn.classList.add('disabled');
+                if (i === question.correct) btn.classList.add('correct');
+                if (i === index && !isCorrect) btn.classList.add('wrong');
+                if (i === index && isCorrect) btn.classList.add('correct');
+            });
+
+            if (isCorrect) {
+                handleCorrectAnswer();
+            } else {
+                handleWrongAnswer('Ката жооп! ❌');
+            }
+        }
+
+        // ===== ТУУРА ЖООП =====
+        function handleCorrectAnswer() {
+            const bonus = GameState.timer > 10 ? 5 : (GameState.timer > 5 ? 3 : 0);
+            const points = 10 + bonus;
+            GameState.score += points;
+            GameState.correctAnswers++;
+
+            const subjectId = SUBJECTS[GameState.currentSubject];
+            GameState.subjectScores[subjectId] = (GameState.subjectScores[subjectId] || 0) + points;
+
+            showFeedback(`✅ Туура! +${points} упай`, 'correct');
+
+            setTimeout(() => {
+                GameState.currentQuestion++;
+                loadQuestion();
+            }, 1000);
+        }
+
+        // ===== КАТА ЖООП =====
+        function handleWrongAnswer(message) {
+            GameState.lives--;
+            GameState.wrongAnswers++;
+            GameState.score = Math.max(0, GameState.score - 5);
+
+            document.getElementById('livesDisplay').textContent = '❤️'.repeat(GameState.lives);
+            showFeedback(`❌ ${message} -5 упай`, 'wrong');
+
+            if (GameState.lives <= 0) {
+                setTimeout(() => endGame(), 1500);
+            } else {
+                setTimeout(() => {
+                    GameState.currentQuestion++;
+                    loadQuestion();
+                }, 1500);
+            }
+        }
+
+        // ===== FEEDBACK =====
+        function showFeedback(message, type) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = `feedback show ${type}`;
+            setTimeout(() => feedback.classList.remove('show'), 1000);
+        }
+
+        // ===== ДЕҢГЭЭЛ БҮТТҮ =====
+        function showLevelComplete() {
+            const subjectId = SUBJECTS[GameState.currentSubject];
+            const subjectName = getSubjectName(subjectId);
+            const icon = getSubjectIcon(subjectId);
+            const score = GameState.subjectScores[subjectId] || 0;
+
+            document.getElementById('levelIcon').textContent = icon;
+            document.getElementById('levelTitle').textContent = `🎉 ${subjectName} бүттү!`;
+            document.getElementById('levelCorrect').textContent = GameState.correctAnswers;
+            document.getElementById('levelWrong').textContent = GameState.wrongAnswers;
+            document.getElementById('levelScore').textContent = score;
+            document.getElementById('levelRank').textContent = calculateRank(GameState.score);
+
+            const percent = (GameState.correctAnswers / (GameState.correctAnswers + GameState.wrongAnswers || 1)) * 100;
+            let msg = percent >= 80 ? '🏆 Мыкты! Сен бул предметти мыкты билесиң!' :
+                      percent >= 60 ? '👏 Жакшы! Дагы бир аз көнүгүү керек!' :
+                      percent >= 40 ? '📖 Көбүрөөк оку! Сен бул предметти өздөштүрө аласың!' :
+                                      '💪 Көнүгө бер! Ар бир ката - бул өсүү!';
+            document.getElementById('levelMessage').textContent = msg;
+
+            const nextBtn = document.getElementById('nextLevelBtn');
+            if (GameState.currentSubject >= SUBJECTS.length - 1) {
+                nextBtn.textContent = '🎓 Диплом алуу';
+            } else {
+                nextBtn.textContent = `➡️ Кийинки: ${getSubjectName(SUBJECTS[GameState.currentSubject + 1])}`;
+            }
+
+            showScreen('levelComplete');
+            saveGame();
+        }
+
+        // ===== КИЙИНКИ ДЕҢГЭЭЛ =====
+        function nextLevel() {
+            GameState.currentSubject++;
+            if (GameState.currentSubject >= SUBJECTS.length) {
+                showDiploma();
+            } else {
+                GameState.currentQuestion = 0;
+                showScreen('gameScreen');
+                loadQuestion();
+            }
+        }
+
+        // ===== ДИПЛОМ =====
+        function showDiploma() {
+            GameState.diplomaEarned = true;
+            document.getElementById('diplomaScore').textContent = GameState.score;
+            document.getElementById('diplomaCorrect').textContent = GameState.correctAnswers;
+            document.getElementById('diplomaRank').textContent = calculateRank(GameState.score);
+            showScreen('diplomaScreen');
+            saveGame();
+        }
+
+        // ===== ОЮН БҮТТҮ =====
+        function endGame() {
+            clearInterval(GameState.timerInterval);
+            GameState.gameStarted = false;
+
+            document.getElementById('finalScore').textContent = GameState.score;
+            document.getElementById('finalCorrect').textContent = GameState.correctAnswers;
+            document.getElementById('finalWrong').textContent = GameState.wrongAnswers;
+            document.getElementById('finalRank').textContent = calculateRank(GameState.score);
+
+            if (GameState.score > GameState.bestScore) {
+                GameState.bestScore = GameState.score;
+                saveGame();
+            }
+
+            showScreen('gameOverScreen');
+            saveGame();
+        }
+
+        // ===== ОЮНДУ КАЙРА БАШТОО =====
+        function restartGame() {
+            startGame();
+        }
+
+        // ===== ОЮНДАН ЧЫГУУ =====
+        function quitGame() {
+            if (GameState.timerInterval) clearInterval(GameState.timerInterval);
+            showMenu();
+            saveGame();
+        }
+
+        // ===== ПРОГРЕССТИ КӨРСӨТҮҮ =====
+        function updateProgressDisplay() {
+            document.getElementById('totalScore').textContent = 
+                localStorage.getItem('knowledgeQuestData') ? 
+                JSON.parse(localStorage.getItem('knowledgeQuestData')).bestScore || 0 : 0;
+            document.getElementById('totalCorrect').textContent = GameState.correctAnswers || 0;
+            document.getElementById('totalWrong').textContent = GameState.wrongAnswers || 0;
+            document.getElementById('bestScore').textContent = GameState.bestScore || 0;
+
+            const container = document.getElementById('subjectBars');
+            container.innerHTML = '';
+            SUBJECTS.forEach(sub => {
+                const progress = GameState.subjectProgress[sub] || 0;
+                const div = document.createElement('div');
+                div.className = 'subject-bar';
+                div.innerHTML = `
+                    <span class="label">${getSubjectIcon(sub)} ${getSubjectName(sub)}</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: ${progress}%"></div></div>
+                    <span class="percent">${Math.round(progress)}%</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ===== КЛАВИАТУРА =====
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '1' && e.key <= '4') {
+                const index = parseInt(e.key) - 1;
+                const buttons = document.querySelectorAll('.option-btn');
+                if (buttons[index] && !buttons[index].classList.contains('disabled')) {
+                    buttons[index].click();
+                }
+            }
+            if (e.key === 'Escape') {
+                if (document.getElementById('gameScreen').classList.contains('active')) {
+                    quitGame();
+                }
+            }
+        });
+
+        // ===== БАШТОО =====
+        initGame();
+        showMenu();
+        console.log('📚 Knowledge Quest - Дипломдук иш үчүн оюн даяр!');
+        console.log('🎯 Максат: Бардык 5 предметтен өтүп, диплом алуу!');
+        console.log('⌨️ 1-4 баскычтары - жооптор, ESC - меню');
+    </script>
+</body>
+</html>
